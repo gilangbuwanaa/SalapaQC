@@ -1,0 +1,106 @@
+import { createHmac, randomUUID } from "node:crypto";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+
+const databaseLabel = process.env.SALAPAQC_TEST_DB_LABEL;
+const supabaseUrl = process.env.SALAPAQC_TEST_SUPABASE_URL;
+const publishableKey = process.env.SALAPAQC_TEST_SUPABASE_PUBLISHABLE_KEY;
+const secretKey = process.env.SALAPAQC_TEST_SUPABASE_SECRET_KEY;
+const adminId = process.env.SALAPAQC_TEST_ADMIN_ID;
+
+if (!databaseLabel || !supabaseUrl || !publishableKey || !secretKey || !adminId) {
+  throw new Error("Integration test requires SALAPAQC_TEST_DB_LABEL, SALAPAQC_TEST_SUPABASE_URL, SALAPAQC_TEST_SUPABASE_PUBLISHABLE_KEY, SALAPAQC_TEST_SUPABASE_SECRET_KEY, and SALAPAQC_TEST_ADMIN_ID in .env.integration.local.");
+}
+if (/production|prod/i.test(databaseLabel)) throw new Error("Integration test refuses a database labeled production/prod.");
+
+type Fixture = { itemId: string; stockInId: string };
+const fixtures: Fixture[] = [];
+const rateHashes: string[] = [];
+const service: SupabaseClient = createClient(supabaseUrl, secretKey, { auth: { autoRefreshToken: false, persistSession: false } });
+const anon: SupabaseClient = createClient(supabaseUrl, publishableKey, { auth: { autoRefreshToken: false, persistSession: false } });
+
+async function createStockFixture(quantity: number): Promise<string> {
+  const suffix = randomUUID();
+  const { data: item, error: itemError } = await service.from("items").insert({ nama: `SalapaQC-ITEST-${suffix}`, satuan: "PCS", stok_minimum: 0, aktif: true }).select("id").single();
+  if (itemError || !item) throw itemError ?? new Error("Unable to create test item.");
+  const { data: stock, error: stockError } = await service.from("stock_in").insert({ tanggal: new Date().toISOString().slice(0, 10), item_id: item.id, jumlah: quantity, keterangan: `SalapaQC-ITEST-${suffix}`, admin_id: adminId }).select("id").single();
+  if (stockError || !stock) {
+    await service.from("items").delete().eq("id", item.id);
+    throw stockError ?? new Error("Unable to create test stock.");
+  }
+  fixtures.push({ itemId: item.id, stockInId: stock.id });
+  return item.id;
+}
+
+async function submit(itemId: string, key: string, quantity: number) {
+  return service.rpc("submit_withdrawals", {
+    p_idempotency_key: key,
+    p_tanggal: new Date().toISOString().slice(0, 10),
+    p_bagian: "LAB",
+    p_shift: 1,
+    p_nama: "SalapaQC Integration Test",
+    p_nik: "ITEST-ONLY",
+    p_items: [{ item_id: itemId, jumlah: quantity }],
+  });
+}
+
+describe(`Supabase integration (${databaseLabel})`, () => {
+  beforeAll(async () => {
+    const { data, error } = await service.from("admins").select("user_id").eq("user_id", adminId).maybeSingle();
+    if (error || !data) throw new Error("SALAPAQC_TEST_ADMIN_ID must be a user in public.admins in the dedicated integration database.");
+  });
+
+  afterAll(async () => {
+    for (const fixture of fixtures) {
+      const { data: rows } = await service.from("withdrawals").select("request_id").eq("item_id", fixture.itemId);
+      const requestIds = [...new Set((rows ?? []).map((row) => row.request_id))];
+      if (requestIds.length) await service.from("withdrawals").delete().in("request_id", requestIds);
+      if (requestIds.length) await service.from("withdrawal_requests").delete().in("id", requestIds);
+      await service.from("stock_in").delete().eq("id", fixture.stockInId);
+      await service.from("items").delete().eq("id", fixture.itemId);
+    }
+    if (rateHashes.length) await service.from("public_withdrawal_rate_limits").delete().in("subject_hash", rateHashes);
+  });
+
+  it("serializes concurrent withdrawals so balance cannot become negative", async () => {
+    const itemId = await createStockFixture(5);
+    const [first, second] = await Promise.all([submit(itemId, randomUUID(), 4), submit(itemId, randomUUID(), 4)]);
+    expect([first.error, second.error].filter((error) => !error)).toHaveLength(1);
+    const { data: rows, error } = await service.from("withdrawals").select("jumlah").eq("item_id", itemId).is("voided_at", null);
+    expect(error).toBeNull();
+    expect(rows?.reduce((total, row) => total + row.jumlah, 0)).toBe(4);
+  });
+
+  it("stores one withdrawal when the same idempotency key is submitted twice", async () => {
+    const itemId = await createStockFixture(5);
+    const key = randomUUID();
+    const first = await submit(itemId, key, 2);
+    const second = await submit(itemId, key, 2);
+    expect(first.error).toBeNull();
+    expect(second.error).toBeNull();
+    expect(second.data).toBe(first.data);
+    const { count, error } = await service.from("withdrawals").select("id", { count: "exact", head: true }).eq("item_id", itemId);
+    expect(error).toBeNull();
+    expect(count).toBe(1);
+  });
+
+  it("keeps employee details unavailable to the public role and public catalog limited", async () => {
+    const catalog = await anon.rpc("public_available_items");
+    expect(catalog.error).not.toBeNull();
+    const privateRows = await anon.from("withdrawals").select("nama,nik").limit(1);
+    expect(privateRows.error).not.toBeNull();
+  });
+
+  it("enforces one shared rate limit after sixty attempts", async () => {
+    const subjectHash = createHmac("sha256", secretKey).update(`public-withdrawal:SalapaQC-ITEST-${randomUUID()}`).digest("hex");
+    rateHashes.push(subjectHash);
+    for (let index = 0; index < 60; index += 1) {
+      const { data, error } = await service.rpc("consume_public_withdrawal_rate_limit", { p_subject_hash: subjectHash });
+      expect(error).toBeNull();
+      expect(data).toBe(true);
+    }
+    const { data, error } = await service.rpc("consume_public_withdrawal_rate_limit", { p_subject_hash: subjectHash });
+    expect(error).toBeNull();
+    expect(data).toBe(false);
+  });
+});

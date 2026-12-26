@@ -104,3 +104,50 @@ meminta konfirmasi nama barang. Database menolak penghapusan jika ada baris di
 `stock_in`, `withdrawals`, atau `adjustments`, termasuk transaksi batal. Dalam
 kondisi itu gunakan **Nonaktifkan** agar barang tidak dipakai lagi dan riwayat
 tetap tersedia.
+
+## Tahap 4 — Form Pengambilan Publik
+
+Setelah migrasi Tahap 1, jalankan migrasi baru
+`supabase/migrations/20261226190000_public_withdrawal_api.sql` satu kali di
+SQL Editor. Migrasi ini menyediakan daftar barang yang dibatasi ke id, nama,
+satuan, dan stok tersedia, serta limiter berbasis database agar batas tetap
+konsisten antar instance Vercel. Endpoint pengambilan memakai RPC atomik pada
+migrasi awal; jangan ubah atau jalankan ulang migrasi lama.
+
+Untuk jaringan kantor dengan IP publik bersama, limiter awalnya 10 permintaan
+per 10 menit. Jalankan migrasi tambahan
+`supabase/migrations/20261226200000_public_withdrawal_rate_limit_60.sql` untuk
+menaikkannya menjadi 60 permintaan per 10 menit per IP. Percobaan tidak valid
+dan kirim ulang juga dihitung. Jika batas tercapai, form menampilkan batas dan
+masa tunggu maksimal 10 menit.
+
+Buka `/ambil` atau pilih **Form pengambilan** dari halaman home. Form menerima
+tanggal hari ini/kemarin, bagian, shift, nama, NIK, dan beberapa barang. Tombol
+dinonaktifkan selama pengiriman, dan setiap pengajuan memakai kunci idempotensi
+agar pengiriman ulang tidak menggandakan transaksi. Nama/NIK tidak dikembalikan
+oleh endpoint publik atau tersedia melalui akses database anon.
+
+### Integrasi test dengan database khusus
+
+Jangan isi `.env.local` untuk test integrasi. Siapkan proyek Supabase khusus
+test, terapkan migrasi yang diperlukan sampai dengan migrasi Tahap 4, buat user
+test di Auth, lalu masukkan UUID-nya ke `public.admins`. Buat file lokal
+`.env.integration.local` (sudah diabaikan Git) dengan variabel berikut:
+
+```dotenv
+SALAPAQC_TEST_DB_LABEL=nama-proyek-test
+SALAPAQC_TEST_SUPABASE_URL=
+SALAPAQC_TEST_SUPABASE_PUBLISHABLE_KEY=
+SALAPAQC_TEST_SUPABASE_SECRET_KEY=
+SALAPAQC_TEST_ADMIN_ID=
+```
+
+Label harus jelas menunjukkan database test dan tidak boleh mengandung
+`production` atau `prod`. Jalankan `npm run test:integration`. Test membuat
+fixture barang bernama `SalapaQC-ITEST-*`, transaksi stok masuk/pengambilan,
+dan satu baris limiter, lalu membersihkannya lewat `afterAll`: pengambilan,
+parent request, stok masuk, barang, dan hash limiter. Jika proses terhenti
+sebelum selesai, hapus fixture tersisa dari database khusus test dengan filter
+`nama` atau `keterangan` yang diawali `SalapaQC-ITEST-`; hapus dahulu baris
+`withdrawals`, lalu `withdrawal_requests` yang tidak lagi direferensikan,
+`stock_in`, dan `items`. Jangan arahkan test ini ke production.
