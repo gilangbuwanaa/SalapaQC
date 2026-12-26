@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { getInventoryReport } from "@/lib/admin/report-data";
-import { parseReportFilters } from "@/lib/admin/reporting";
+import { getInventoryReport } from "@/features/reports/data";
+import { parseReportFilters } from "@/features/reports/filters";
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
-import { requireAdmin } from "@/lib/admin/require-admin";
-import { getJakartaToday } from "@/lib/stock-in/validation";
+import { requireAdmin } from "@/features/auth/require-admin";
+import { getJakartaToday } from "@/features/inventory/dates";
 
 type SearchParams = { dari?: string; sampai?: string; barang?: string };
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PublicWithdrawalForm } from "@/components/withdrawal/public-withdrawal-form";
+import { PublicWithdrawalForm } from "@/features/withdrawals/components/public-withdrawal-form";
 
 export const metadata = { title: "Form Pengambilan | SalapaQC" };
 

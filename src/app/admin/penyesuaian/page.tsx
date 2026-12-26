@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { AdjustmentForm } from "@/components/admin/adjustment-form";
+import { AdjustmentForm } from "@/features/adjustments/components/adjustment-form";
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
-import { requireAdmin } from "@/lib/admin/require-admin";
-import { getJakartaToday } from "@/lib/stock-in/validation";
+import { requireAdmin } from "@/features/auth/require-admin";
+import { getJakartaToday } from "@/features/inventory/dates";
 
 export default async function AdjustmentsPage() {
   await requireAdmin();

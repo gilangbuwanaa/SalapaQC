@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
-import { requireAdmin } from "@/lib/admin/require-admin";
+import { requireAdmin } from "@/features/auth/require-admin";
 
 type DashboardSummary = { total_barang: number; menipis: number; habis: number; transaksi_hari_ini: number };
 

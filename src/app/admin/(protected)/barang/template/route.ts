@@ -1,5 +1,5 @@
 import ExcelJS from "exceljs";
-import { requireAdmin } from "@/lib/admin/require-admin";
+import { requireAdmin } from "@/features/auth/require-admin";
 
 export async function GET() {
   await requireAdmin();

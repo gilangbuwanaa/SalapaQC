@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
-import { CancelStockInForm } from "@/components/admin/cancel-stock-in-form";
-import { StockInBatchForm } from "@/components/admin/stock-in-batch-form";
-import { StockInImportForm } from "@/components/admin/stock-in-import-form";
+import { CancelStockInForm } from "@/features/stock-in/components/cancel-stock-in-form";
+import { StockInBatchForm } from "@/features/stock-in/components/stock-in-batch-form";
+import { StockInImportForm } from "@/features/stock-in/components/stock-in-import-form";
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
-import { getJakartaToday, isNotFutureDate } from "@/lib/stock-in/validation";
+import { getJakartaToday, isNotFutureDate } from "@/features/inventory/dates";
 
 type SearchParams = { dari?: string; sampai?: string; barang?: string; halaman?: string };
 

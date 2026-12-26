@@ -4,6 +4,6 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
-    exclude: ["src/lib/withdrawal/withdrawal.integration.test.ts"],
+    exclude: ["src/features/withdrawals/withdrawal.integration.test.ts"],
   },
 });

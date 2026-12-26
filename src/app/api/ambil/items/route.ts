@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
-import { publicItemDto } from "@/lib/withdrawal/validation";
+import { publicItemDto } from "@/features/withdrawals/validation";
 
 export const dynamic = "force-dynamic";
 

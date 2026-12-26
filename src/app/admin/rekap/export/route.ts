@@ -1,8 +1,8 @@
 import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
-import { getInventoryReport } from "@/lib/admin/report-data";
-import { parseReportFilters } from "@/lib/admin/reporting";
-import { requireAdmin } from "@/lib/admin/require-admin";
+import { getInventoryReport } from "@/features/reports/data";
+import { parseReportFilters } from "@/features/reports/filters";
+import { requireAdmin } from "@/features/auth/require-admin";
 
 export const runtime = "nodejs";
 

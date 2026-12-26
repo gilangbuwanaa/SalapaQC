@@ -1,8 +1,8 @@
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
-import { ITEM_UNITS } from "@/lib/admin/item-input";
-import { createItemAction, setItemActiveAction, updateItemAction } from "@/app/admin/actions";
-import { ImportItemsForm } from "@/components/admin/import-items-form";
-import { DeleteItemDialog } from "@/components/admin/delete-item-dialog";
+import { ITEM_UNITS } from "@/features/items/validation";
+import { createItemAction, setItemActiveAction, updateItemAction } from "@/features/items/actions";
+import { ImportItemsForm } from "@/features/items/components/import-items-form";
+import { DeleteItemDialog } from "@/features/items/components/delete-item-dialog";
 
 const resultMessages: Record<string, string> = {
   created: "Barang baru berhasil ditambahkan.",

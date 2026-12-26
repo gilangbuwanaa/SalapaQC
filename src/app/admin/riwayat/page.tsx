@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { VoidWithdrawalForm } from "@/components/admin/void-withdrawal-form";
+import { VoidWithdrawalForm } from "@/features/withdrawals/components/void-withdrawal-form";
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
-import { requireAdmin } from "@/lib/admin/require-admin";
-import { sanitizeHistorySearch } from "@/lib/admin/adjustment-validation";
-import { getJakartaToday, isNotFutureDate } from "@/lib/stock-in/validation";
+import { requireAdmin } from "@/features/auth/require-admin";
+import { sanitizeHistorySearch } from "@/features/withdrawals/history-validation";
+import { getJakartaToday, isNotFutureDate } from "@/features/inventory/dates";
 
 type SearchParams = { q?: string; dari?: string; sampai?: string; bagian?: string; shift?: string; barang?: string; halaman?: string };
 const departments = ["BISCUIT", "CANDY", "PM", "RM", "LAB"] as const;
