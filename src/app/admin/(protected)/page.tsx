@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/features/auth/require-admin";
+import { formatNumberId } from "@/features/inventory/format";
 
 type DashboardSummary = { total_barang: number; menipis: number; habis: number; transaksi_hari_ini: number };
 
@@ -20,7 +21,7 @@ export default async function AdminDashboardPage() {
       <header className="page-heading"><div><p className="eyebrow">RINGKASAN INVENTARIS</p><h1>Dashboard</h1><p className="muted">Posisi stok terkini dan aktivitas hari ini.</p></div></header>
       <section className="dashboard-cards" aria-label="Ringkasan stok">
         {cards.map((card) => <Link className={`dashboard-card ${card.tone}`} key={card.label} href={card.href}>
-          <span>{card.label}</span><strong>{card.value}</strong>
+          <span>{card.label}</span><strong className="tabular-nums">{formatNumberId(card.value)}</strong>
         </Link>)}
       </section>
       <section className="admin-panel dashboard-actions">

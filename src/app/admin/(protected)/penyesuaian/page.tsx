@@ -3,6 +3,9 @@ import { AdjustmentForm } from "@/features/adjustments/components/adjustment-for
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/features/auth/require-admin";
 import { getJakartaToday } from "@/features/inventory/dates";
+import { formatDateId, formatDateTimeId, formatNumberId } from "@/features/inventory/format";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export default async function AdjustmentsPage() {
   await requireAdmin();
@@ -30,17 +33,17 @@ export default async function AdjustmentsPage() {
       </section>
       <section className="admin-panel" aria-labelledby="adjustment-history-heading">
         <div className="section-heading"><div><h2 id="adjustment-history-heading">Riwayat penyesuaian</h2><p>Menampilkan 50 perubahan terbaru.</p></div><span className="count-pill">{historyResult.count ?? 0} transaksi</span></div>
-        {history.length === 0 ? <p className="empty-state">Belum ada penyesuaian stok.</p> : <div className="table-scroll">
+        {history.length === 0 ? <EmptyState title="Belum ada penyesuaian stok" description="Penyesuaian baru akan muncul di sini setelah disimpan." href="#adjustment-form-heading" action="Buat penyesuaian" /> : <div className="table-scroll">
           <table className="data-table">
-            <thead><tr><th>Tanggal</th><th>Barang</th><th>Perubahan</th><th>Alasan</th><th>Status</th></tr></thead>
+            <thead><tr><th>Tanggal</th><th>Barang</th><th className="numeric-cell">Perubahan</th><th>Alasan</th><th>Status</th></tr></thead>
             <tbody>{history.map((entry) => {
               const item = Array.isArray(entry.items) ? entry.items[0] : entry.items;
               return <tr key={entry.id}>
-                <td>{entry.tanggal}<small>{new Date(entry.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}</small></td>
+                <td>{formatDateId(entry.tanggal)}<small>{formatDateTimeId(entry.created_at)}</small></td>
                 <td>{item?.nama ?? "Barang tidak ditemukan"}<small>{item?.satuan ?? ""}</small></td>
-                <td className={entry.jumlah > 0 ? "stock-positive" : "stock-negative"}>{entry.jumlah > 0 ? "+" : ""}{entry.jumlah}</td>
+                <td className={`numeric-cell ${entry.jumlah > 0 ? "stock-positive" : "stock-negative"}`}>{entry.jumlah > 0 ? "+" : ""}{formatNumberId(entry.jumlah)}</td>
                 <td>{entry.alasan}</td>
-                <td>{entry.voided_at ? <><span className="status-chip status-inactive">Dibatalkan</span>{entry.void_reason && <small>Alasan: {entry.void_reason}</small>}</> : <span className="status-chip status-active">Aktif</span>}</td>
+                <td>{entry.voided_at ? <><StatusBadge status="inactive">Dibatalkan</StatusBadge>{entry.void_reason && <small>Alasan: {entry.void_reason}</small>}</> : <StatusBadge status="success">Aktif</StatusBadge>}</td>
               </tr>;
             })}</tbody>
           </table>

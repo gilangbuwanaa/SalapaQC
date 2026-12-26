@@ -1,7 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useActionState, useState } from "react";
 import { submitStockInBatchAction } from "@/features/stock-in/actions";
+import { LoaderCircle } from "lucide-react";
+import { ItemCombobox } from "@/components/ui/item-combobox";
 
 type ItemOption = { id: string; nama: string; satuan: string };
 type EditableRow = { key: string; item_id: string; jumlah: string; keterangan: string };
@@ -49,13 +51,10 @@ function BatchFields({
         {rows.map((row, index) => (
           <div className="stock-in-line" key={row.key}>
             <label>Barang
-              <select value={row.item_id} onChange={(event) => updateRow(row.key, { item_id: event.target.value })} required>
-                <option value="">Pilih barang</option>
-                {items.map((item) => <option key={item.id} value={item.id}>{item.nama} · {item.satuan}</option>)}
-              </select>
+              <ItemCombobox items={items} value={row.item_id} onChange={(item_id) => updateRow(row.key, { item_id })} required />
             </label>
             <label>Jumlah
-              <input type="number" min="1" step="1" value={row.jumlah} onChange={(event) => updateRow(row.key, { jumlah: event.target.value })} required />
+              <input type="number" inputMode="numeric" min="1" step="1" value={row.jumlah} onChange={(event) => updateRow(row.key, { jumlah: event.target.value })} required />
             </label>
             <label>Keterangan
               <input maxLength={500} value={row.keterangan} onChange={(event) => updateRow(row.key, { keterangan: event.target.value })} placeholder="Opsional" />
@@ -66,7 +65,7 @@ function BatchFields({
       </div>
       <div className="form-actions">
         <button className="button button-outline" type="button" onClick={() => setRows((current) => [...current, emptyRow()])} disabled={rows.length >= 1000}>Tambah baris</button>
-        <button className="button button-primary" disabled={pending || items.length === 0}>{pending ? "Menyimpan…" : "Simpan semua barang masuk"}</button>
+        <button className="button button-primary" disabled={pending || items.length === 0} aria-busy={pending}>{pending && <LoaderCircle className="button-spinner" size={16} aria-hidden="true" />}{pending ? "Menyimpan…" : "Simpan semua barang masuk"}</button>
       </div>
       {state.error && <p className="form-alert" role="alert">{state.error}</p>}
       {state.message && <p className="notice" role="status">{state.message}</p>}

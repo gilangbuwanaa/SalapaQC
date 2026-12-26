@@ -1,9 +1,12 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { getInventoryReport } from "@/features/reports/data";
 import { parseReportFilters } from "@/features/reports/filters";
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/features/auth/require-admin";
 import { getJakartaToday } from "@/features/inventory/dates";
+import { formatDateId, formatNumberId } from "@/features/inventory/format";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { EmptyState } from "@/components/ui/empty-state";
 
 type SearchParams = { dari?: string; sampai?: string; barang?: string };
 
@@ -34,14 +37,14 @@ export default async function InventoryReportPage({ searchParams }: { searchPara
           <button className="button button-outline">Terapkan filter</button>
           <Link className="button button-quiet" href="/admin/rekap">Reset</Link>
         </form>
-        <p className="report-period">Periode {filters.from} sampai {filters.to}. Transaksi batal tidak masuk hitungan.</p>
-        {report.items.length === 0 ? <p className="empty-state">Tidak ada barang untuk filter ini.</p> : <div className="table-scroll">
+        <p className="report-period">Periode {formatDateId(filters.from)} sampai {formatDateId(filters.to)}. Transaksi batal tidak masuk hitungan.</p>
+        {report.items.length === 0 ? <EmptyState title="Tidak ada barang untuk filter ini" description="Reset filter untuk menampilkan seluruh barang." href="/admin/rekap" action="Reset filter" /> : <div className="table-scroll">
           <table className="data-table report-table">
-            <thead><tr><th>Barang</th><th>Satuan</th><th>Stok Awal</th><th>Masuk</th><th>Keluar</th><th>Penyesuaian</th><th>Stok Akhir</th><th>Status</th></tr></thead>
+            <thead><tr><th>Barang</th><th>Satuan</th><th className="numeric-cell">Stok Awal</th><th className="numeric-cell">Masuk</th><th className="numeric-cell">Keluar</th><th className="numeric-cell">Penyesuaian</th><th className="numeric-cell">Stok Akhir</th><th>Status</th></tr></thead>
             <tbody>{report.items.map((row) => <tr key={row.item_id}>
-              <td>{row.barang}</td><td>{row.satuan}</td><td>{row.stok_awal}</td><td>{row.masuk}</td><td>{row.keluar}</td>
-              <td>{row.penyesuaian > 0 ? "+" : ""}{row.penyesuaian}</td><td><strong>{row.stok_akhir}</strong></td>
-              <td><span className={`status-chip ${row.status === "Aman" ? "status-active" : row.status === "Menipis" ? "status-low" : "status-inactive"}`}>{row.status}</span></td>
+              <td>{row.barang}</td><td>{row.satuan}</td><td className="numeric-cell">{formatNumberId(row.stok_awal)}</td><td className="numeric-cell">{formatNumberId(row.masuk)}</td><td className="numeric-cell">{formatNumberId(row.keluar)}</td>
+              <td className="numeric-cell">{row.penyesuaian > 0 ? "+" : ""}{formatNumberId(row.penyesuaian)}</td><td className="numeric-cell"><strong>{formatNumberId(row.stok_akhir)}</strong></td>
+              <td><StatusBadge status={row.status === "Aman" ? "success" : row.status === "Menipis" ? "warning" : "danger"}>{row.status}</StatusBadge></td>
             </tr>)}</tbody>
           </table>
         </div>}
@@ -49,10 +52,10 @@ export default async function InventoryReportPage({ searchParams }: { searchPara
 
       <section className="report-breakdowns">
         <div className="admin-panel"><div className="section-heading"><div><h2>Keluar per bagian</h2><p>Dikelompokkan per barang dan bagian.</p></div></div>
-          {report.per_bagian.length === 0 ? <p className="empty-state">Belum ada pengambilan pada periode ini.</p> : <div className="table-scroll"><table className="data-table"><thead><tr><th>Barang</th><th>Bagian</th><th>Keluar</th></tr></thead><tbody>{report.per_bagian.map((row, index) => <tr key={`${row.item_id}-${row.bagian}-${index}`}><td>{row.barang}<small>{row.satuan}</small></td><td>{row.bagian}</td><td>{row.keluar}</td></tr>)}</tbody></table></div>}
+          {report.per_bagian.length === 0 ? <EmptyState title="Belum ada pengambilan" description="Belum ada transaksi untuk periode ini." /> : <div className="table-scroll"><table className="data-table"><thead><tr><th>Barang</th><th>Bagian</th><th className="numeric-cell">Keluar</th></tr></thead><tbody>{report.per_bagian.map((row, index) => <tr key={`${row.item_id}-${row.bagian}-${index}`}><td>{row.barang}<small>{row.satuan}</small></td><td>{row.bagian}</td><td className="numeric-cell">{formatNumberId(row.keluar)}</td></tr>)}</tbody></table></div>}
         </div>
         <div className="admin-panel"><div className="section-heading"><div><h2>Keluar per shift</h2><p>Dikelompokkan per barang dan shift.</p></div></div>
-          {report.per_shift.length === 0 ? <p className="empty-state">Belum ada pengambilan pada periode ini.</p> : <div className="table-scroll"><table className="data-table"><thead><tr><th>Barang</th><th>Shift</th><th>Keluar</th></tr></thead><tbody>{report.per_shift.map((row, index) => <tr key={`${row.item_id}-${row.shift}-${index}`}><td>{row.barang}<small>{row.satuan}</small></td><td>{row.shift}</td><td>{row.keluar}</td></tr>)}</tbody></table></div>}
+          {report.per_shift.length === 0 ? <EmptyState title="Belum ada pengambilan" description="Belum ada transaksi untuk periode ini." /> : <div className="table-scroll"><table className="data-table"><thead><tr><th>Barang</th><th>Shift</th><th className="numeric-cell">Keluar</th></tr></thead><tbody>{report.per_shift.map((row, index) => <tr key={`${row.item_id}-${row.shift}-${index}`}><td>{row.barang}<small>{row.satuan}</small></td><td>{formatNumberId(Number(row.shift ?? 0))}</td><td className="numeric-cell">{formatNumberId(row.keluar)}</td></tr>)}</tbody></table></div>}
         </div>
       </section>
     </div>

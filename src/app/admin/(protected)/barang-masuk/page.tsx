@@ -1,10 +1,13 @@
-import { randomUUID } from "node:crypto";
+﻿import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { CancelStockInForm } from "@/features/stock-in/components/cancel-stock-in-form";
 import { StockInBatchForm } from "@/features/stock-in/components/stock-in-batch-form";
 import { StockInImportForm } from "@/features/stock-in/components/stock-in-import-form";
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
 import { getJakartaToday, isNotFutureDate } from "@/features/inventory/dates";
+import { formatDateId, formatNumberId } from "@/features/inventory/format";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { EmptyState } from "@/components/ui/empty-state";
 
 type SearchParams = { dari?: string; sampai?: string; barang?: string; halaman?: string };
 
@@ -50,7 +53,7 @@ export default async function StockInPage({ searchParams }: { searchParams: Prom
     <div className="admin-page">
       <header className="page-heading">
         <div><p className="eyebrow">PERSEDIAAN</p><h1>Barang Masuk</h1><p className="muted">Catat beberapa barang dalam satu batch atau impor dengan pratinjau.</p></div>
-        <span className="count-pill">{activeItems.length} barang aktif</span>
+        <span className="count-pill">{formatNumberId(activeItems.length)} barang aktif</span>
       </header>
 
       <section className="admin-panel" aria-labelledby="manual-stock-in-heading">
@@ -69,20 +72,20 @@ export default async function StockInPage({ searchParams }: { searchParams: Prom
           <button className="button button-outline">Terapkan filter</button>
           <a className="button button-quiet" href="/admin/barang-masuk">Reset</a>
         </form>
-        {history.length === 0 ? <p className="empty-state">Belum ada transaksi barang masuk untuk filter ini.</p> : (
+        {history.length === 0 ? <EmptyState title="Belum ada transaksi barang masuk" description="Catat barang masuk atau ubah filter tanggal dan barang." href="#manual-stock-in-heading" action="Input barang masuk" /> : (
           <div className="table-scroll">
             <table className="data-table">
-              <thead><tr><th>Tanggal</th><th>Barang</th><th>Jumlah</th><th>Keterangan</th><th>Status</th><th>Aksi</th></tr></thead>
+              <thead><tr><th>Tanggal</th><th>Barang</th><th className="numeric-cell">Jumlah</th><th>Keterangan</th><th>Status</th><th>Aksi</th></tr></thead>
               <tbody>
                 {history.map((entry) => {
                   const item = Array.isArray(entry.items) ? entry.items[0] : entry.items;
                   return <tr key={entry.id}>
-                    <td>{entry.tanggal}</td>
+                    <td>{formatDateId(entry.tanggal)}</td>
                     <td>{item?.nama ?? "Barang tidak ditemukan"}<small>{item?.satuan ?? ""}</small></td>
-                    <td>{entry.jumlah}</td>
+                    <td className="numeric-cell">{formatNumberId(entry.jumlah)}</td>
                     <td>{entry.keterangan || "—"}</td>
-                    <td>{entry.voided_at ? <span className="status-chip status-inactive">Dibatalkan</span> : <span className="status-chip status-active">Aktif</span>}{entry.voided_at && entry.void_reason && <small>Alasan: {entry.void_reason}</small>}</td>
-                    <td>{entry.voided_at ? "—" : <CancelStockInForm id={entry.id} />}</td>
+                    <td>{entry.voided_at ? <StatusBadge status="inactive">Dibatalkan</StatusBadge> : <StatusBadge status="success">Aktif</StatusBadge>}{entry.voided_at && entry.void_reason && <small>Alasan: {entry.void_reason}</small>}</td>
+                    <td>{entry.voided_at ? "—" : <CancelStockInForm id={entry.id} itemName={item?.nama ?? "Barang tidak ditemukan"} quantity={entry.jumlah} unit={item?.satuan ?? ""} />}</td>
                   </tr>;
                 })}
               </tbody>

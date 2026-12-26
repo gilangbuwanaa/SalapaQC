@@ -1,7 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useActionState } from "react";
 import { importItemsAction } from "@/features/items/actions";
+import { LoaderCircle } from "lucide-react";
 
 export function ImportItemsForm() {
   const [state, action, pending] = useActionState(importItemsAction, { summary: null, error: null });
@@ -14,7 +15,7 @@ export function ImportItemsForm() {
       <form action={action} className="import-form">
         <label className="file-input-label" htmlFor="item-file">Pilih file .xlsx</label>
         <input id="item-file" name="file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required />
-        <button className="button button-primary" disabled={pending}>{pending ? "Mengimpor…" : "Impor barang"}</button>
+        <button className="button button-primary" disabled={pending} aria-busy={pending}>{pending && <LoaderCircle className="button-spinner" size={16} aria-hidden="true" />}{pending ? "Mengimpor…" : "Impor barang"}</button>
       </form>
       {state.error && <p className="form-alert" role="alert">{state.error}</p>}
       {state.summary && (

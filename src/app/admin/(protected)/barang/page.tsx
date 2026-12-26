@@ -3,6 +3,10 @@ import { ITEM_UNITS } from "@/features/items/validation";
 import { createItemAction, setItemActiveAction, updateItemAction } from "@/features/items/actions";
 import { ImportItemsForm } from "@/features/items/components/import-items-form";
 import { DeleteItemDialog } from "@/features/items/components/delete-item-dialog";
+import { SetItemActiveDialog } from "@/features/items/components/set-item-active-dialog";
+import { EmptyState } from "@/components/ui/empty-state";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const resultMessages: Record<string, string> = {
   created: "Barang baru berhasil ditambahkan.",
@@ -48,7 +52,7 @@ export default async function MasterBarangPage({ searchParams }: { searchParams:
           <label>Nama barang<input name="nama" maxLength={160} required /></label>
           <label>Satuan<select name="satuan" defaultValue="PCS">{ITEM_UNITS.map((unit) => <option key={unit}>{unit}</option>)}</select></label>
           <label>Stok minimum<input name="stok_minimum" type="number" min="0" step="1" defaultValue="0" required /></label>
-          <button className="button button-primary">Tambah barang</button>
+          <SubmitButton pendingLabel="Menambahkan…">Tambah barang</SubmitButton>
         </form>
       </section>
 
@@ -56,7 +60,7 @@ export default async function MasterBarangPage({ searchParams }: { searchParams:
 
       <section className="admin-panel" aria-labelledby="item-list-title">
         <div className="section-heading"><div><h2 id="item-list-title">Daftar barang</h2><p>Satuan terkunci setelah barang memiliki transaksi, termasuk transaksi yang dibatalkan.</p></div></div>
-        {(!items || items.length === 0) ? <p className="empty-state">Belum ada barang. Tambahkan satu atau impor dari template Excel.</p> : (
+        {(!items || items.length === 0) ? <EmptyState title="Belum ada barang" description="Tambahkan barang satu per satu atau mulai dari template Excel." href="#add-item-title" action="Tambah barang" /> : (
           <div className="item-list">
             {items.map((item) => {
               const hasTransactions = historyIds.has(item.id);
@@ -72,15 +76,15 @@ export default async function MasterBarangPage({ searchParams }: { searchParams:
                       {hasTransactions && <input type="hidden" name="satuan" value={item.satuan} />}
                     </label>
                     <label>Stok minimum<input name="stok_minimum" type="number" min="0" step="1" defaultValue={item.stok_minimum} required /></label>
-                    <button className="button button-outline">Simpan</button>
+                    <SubmitButton variant="outline" pendingLabel="Menyimpan…">Simpan</SubmitButton>
                   </form>
                   <div className="item-meta">
-                    <span className={item.aktif ? "status-chip status-active" : "status-chip status-inactive"}>{item.aktif ? "Aktif" : "Nonaktif"}</span>
+                    <StatusBadge status={item.aktif ? "success" : "inactive"}>{item.aktif ? "Aktif" : "Nonaktif"}</StatusBadge>
                     {hasTransactions && <span className="unit-lock">Satuan terkunci</span>}
                     <form action={setItemActiveAction}>
                       <input type="hidden" name="id" value={item.id} />
                       <input type="hidden" name="aktif" value={String(!item.aktif)} />
-                      <button className="button button-quiet">{item.aktif ? "Nonaktifkan" : "Aktifkan"}</button>
+                      <SetItemActiveDialog id={item.id} name={item.nama} active={item.aktif} />
                     </form>
                     <DeleteItemDialog id={item.id} name={item.nama} />
                   </div>

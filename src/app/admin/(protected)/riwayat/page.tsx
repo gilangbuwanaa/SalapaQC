@@ -4,6 +4,9 @@ import { createSupabaseServiceClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/features/auth/require-admin";
 import { sanitizeHistorySearch } from "@/features/withdrawals/history-validation";
 import { getJakartaToday, isNotFutureDate } from "@/features/inventory/dates";
+import { formatDateId, formatDateTimeId, formatNumberId } from "@/features/inventory/format";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { EmptyState } from "@/components/ui/empty-state";
 
 type SearchParams = { q?: string; dari?: string; sampai?: string; bagian?: string; shift?: string; barang?: string; halaman?: string };
 const departments = ["BISCUIT", "CANDY", "PM", "RM", "LAB"] as const;
@@ -65,7 +68,7 @@ export default async function WithdrawalHistoryPage({ searchParams }: { searchPa
     <div className="admin-page">
       <header className="page-heading">
         <div><p className="eyebrow">PERSEDIAAN</p><h1>Riwayat Pengambilan</h1><p className="muted">Cari transaksi dan batalkan pengambilan dengan alasan tercatat.</p></div>
-        <span className="count-pill">{total} transaksi</span>
+        <span className="count-pill">{formatNumberId(total)} transaksi</span>
       </header>
       <section className="admin-panel" aria-labelledby="withdrawal-history-heading">
         <div className="section-heading"><div><h2 id="withdrawal-history-heading">Filter riwayat</h2><p>Nama dan NIK dicari tanpa membedakan huruf besar/kecil.</p></div></div>
@@ -79,20 +82,20 @@ export default async function WithdrawalHistoryPage({ searchParams }: { searchPa
           <button className="button button-outline">Terapkan filter</button>
           <Link className="button button-quiet" href="/admin/riwayat">Reset</Link>
         </form>
-        {entries.length === 0 ? <p className="empty-state">Tidak ada transaksi yang cocok dengan filter.</p> : (
+        {entries.length === 0 ? <EmptyState title="Tidak ada transaksi yang cocok" description="Ubah filter atau reset untuk melihat semua pengambilan." href="/admin/riwayat" action="Reset filter" /> : (
           <div className="table-scroll">
             <table className="data-table">
-              <thead><tr><th>Tanggal</th><th>Pengambil</th><th>Bagian / Shift</th><th>Barang</th><th>Jumlah</th><th>Status</th><th>Aksi</th></tr></thead>
+              <thead><tr><th>Tanggal</th><th>Pengambil</th><th>Bagian / Shift</th><th>Barang</th><th className="numeric-cell">Jumlah</th><th>Status</th><th>Aksi</th></tr></thead>
               <tbody>{entries.map((entry) => {
                 const item = Array.isArray(entry.items) ? entry.items[0] : entry.items;
                 return <tr key={entry.id}>
-                  <td>{entry.tanggal}<small>{new Date(entry.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}</small></td>
+                  <td>{formatDateId(entry.tanggal)}<small>{formatDateTimeId(entry.created_at)}</small></td>
                   <td>{entry.nama}<small>NIK: {entry.nik}</small></td>
                   <td>{entry.bagian}<small>Shift {entry.shift}</small></td>
                   <td>{item?.nama ?? "Barang tidak ditemukan"}<small>{item?.satuan ?? ""}</small></td>
-                  <td>{entry.jumlah}</td>
-                  <td>{entry.voided_at ? <><span className="status-chip status-inactive">Dibatalkan</span>{entry.void_reason && <small>Alasan: {entry.void_reason}</small>}</> : <span className="status-chip status-active">Aktif</span>}</td>
-                  <td>{entry.voided_at ? "—" : <VoidWithdrawalForm id={entry.id} />}</td>
+                  <td className="numeric-cell">{formatNumberId(entry.jumlah)}</td>
+                  <td>{entry.voided_at ? <><StatusBadge status="inactive">Dibatalkan</StatusBadge>{entry.void_reason && <small>Alasan: {entry.void_reason}</small>}</> : <StatusBadge status="success">Aktif</StatusBadge>}</td>
+                  <td>{entry.voided_at ? "—" : <VoidWithdrawalForm id={entry.id} itemName={item?.nama ?? "Barang tidak ditemukan"} quantity={entry.jumlah} unit={item?.satuan ?? ""} />}</td>
                 </tr>;
               })}</tbody>
             </table>

@@ -1,7 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useActionState, useId, useState } from "react";
 import { deleteItemAction } from "@/features/items/actions";
+import { LoaderCircle } from "lucide-react";
 
 export function DeleteItemDialog({ id, name }: { id: string; name: string }) {
   const [open, setOpen] = useState(false);
@@ -20,7 +21,7 @@ export function DeleteItemDialog({ id, name }: { id: string; name: string }) {
         <form action={action} className="dialog-actions">
           <input type="hidden" name="id" value={id} />
           <button className="button button-outline" type="button" onClick={() => setOpen(false)} disabled={pending}>Kembali</button>
-          <button className="button button-danger" autoFocus disabled={pending}>{pending ? "Memeriksa…" : "Hapus permanen"}</button>
+          <button className="button button-danger" autoFocus disabled={pending} aria-busy={pending}>{pending && <LoaderCircle className="button-spinner" size={16} aria-hidden="true" />}{pending ? "Memeriksa…" : "Hapus permanen"}</button>
         </form>
         {state.error && <p className="form-alert" role="alert">{state.error}</p>}
         {state.message && <p className="notice" role="status">{state.message}</p>}
