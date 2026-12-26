@@ -48,6 +48,15 @@ describe(`Supabase integration (${databaseLabel})`, () => {
   beforeAll(async () => {
     const { data, error } = await service.from("admins").select("user_id").eq("user_id", adminId).maybeSingle();
     if (error || !data) throw new Error("SALAPAQC_TEST_ADMIN_ID must be a user in public.admins in the dedicated integration database.");
+    const { error: columnError } = await service.from("adjustments").select("idempotency_key").limit(0);
+    if (columnError) throw new Error("Apply Stage 5 migration to the dedicated integration database before running integration tests.");
+    const [adjustmentProbe, voidProbe] = await Promise.all([
+      service.rpc("admin_create_adjustment", { p_admin_id: null, p_idempotency_key: null, p_tanggal: null, p_item_id: null, p_jumlah: null, p_alasan: null }),
+      service.rpc("admin_void_withdrawal", { p_admin_id: null, p_withdrawal_id: null, p_alasan: null }),
+    ]);
+    if (adjustmentProbe.error?.code !== "42501" || voidProbe.error?.code !== "42501") {
+      throw new Error("Apply Stage 5 RPCs to the dedicated integration database before running integration tests.");
+    }
   });
 
   afterAll(async () => {
@@ -56,6 +65,7 @@ describe(`Supabase integration (${databaseLabel})`, () => {
       const requestIds = [...new Set((rows ?? []).map((row) => row.request_id))];
       if (requestIds.length) await service.from("withdrawals").delete().in("request_id", requestIds);
       if (requestIds.length) await service.from("withdrawal_requests").delete().in("id", requestIds);
+      await service.from("adjustments").delete().eq("item_id", fixture.itemId);
       await service.from("stock_in").delete().eq("id", fixture.stockInId);
       await service.from("items").delete().eq("id", fixture.itemId);
     }
@@ -80,6 +90,53 @@ describe(`Supabase integration (${databaseLabel})`, () => {
     expect(second.error).toBeNull();
     expect(second.data).toBe(first.data);
     const { count, error } = await service.from("withdrawals").select("id", { count: "exact", head: true }).eq("item_id", itemId);
+    expect(error).toBeNull();
+    expect(count).toBe(1);
+  });
+
+  it("requires an admin to cancel a withdrawal and returns stock only once", async () => {
+    const itemId = await createStockFixture(5);
+    const submitted = await submit(itemId, randomUUID(), 2);
+    expect(submitted.error).toBeNull();
+    const { data: withdrawal } = await service.from("withdrawals").select("id").eq("item_id", itemId).single();
+    expect(withdrawal).toBeTruthy();
+    const unauthorized = await service.rpc("admin_void_withdrawal", {
+      p_admin_id: randomUUID(), p_withdrawal_id: withdrawal!.id, p_alasan: "Test access guard",
+    });
+    expect(unauthorized.error?.code).toBe("42501");
+
+    const args = { p_admin_id: adminId, p_withdrawal_id: withdrawal!.id, p_alasan: "SalapaQC integration test" };
+    const first = await service.rpc("admin_void_withdrawal", args);
+    const second = await service.rpc("admin_void_withdrawal", args);
+    expect(first.error).toBeNull();
+    expect(second.error).toBeNull();
+    expect((first.data as { voided: boolean }).voided).toBe(true);
+    expect((second.data as { duplicate: boolean }).duplicate).toBe(true);
+    const { data: catalog } = await service.rpc("public_available_items");
+    const item = (catalog ?? []).find((entry: { id: string }) => entry.id === itemId);
+    expect(item?.stok_tersedia).toBe(5);
+  });
+
+  it("keeps adjustment idempotent and rejects a change that would make stock negative", async () => {
+    const itemId = await createStockFixture(5);
+    const key = randomUUID();
+    const args = {
+      p_admin_id: adminId,
+      p_idempotency_key: key,
+      p_tanggal: new Date().toISOString().slice(0, 10),
+      p_item_id: itemId,
+      p_jumlah: -2,
+      p_alasan: "Stock opname: SalapaQC integration test",
+    };
+    const first = await service.rpc("admin_create_adjustment", args);
+    const duplicate = await service.rpc("admin_create_adjustment", args);
+    expect(first.error).toBeNull();
+    expect(duplicate.error).toBeNull();
+    expect((duplicate.data as { duplicate: boolean }).duplicate).toBe(true);
+
+    const negative = await service.rpc("admin_create_adjustment", { ...args, p_idempotency_key: randomUUID(), p_jumlah: -4 });
+    expect(negative.error?.code).toBe("23514");
+    const { count, error } = await service.from("adjustments").select("id", { count: "exact", head: true }).eq("item_id", itemId);
     expect(error).toBeNull();
     expect(count).toBe(1);
   });

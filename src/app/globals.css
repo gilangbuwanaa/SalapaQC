@@ -124,6 +124,15 @@ h1 { margin: 0; font-size: clamp(2.5rem, 13vw, 4.25rem); line-height: 1; letter-
 .import-errors { background: #fff5eb; color: #7c4217; }
 .cancel-details summary { color: #a34137; font-size: .8rem; font-weight: 700; cursor: pointer; }
 .cancel-form { display: grid; min-width: 14rem; gap: .5rem; padding: .7rem; border: 1px solid #efd5d2; border-radius: .65rem; background: #fffafa; }
+.cancel-form input { width: 100%; }
+.adjustment-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: .8rem; }
+.adjustment-form label { display: grid; gap: .4rem; color: #3c5148; font-size: .84rem; font-weight: 700; }
+.adjustment-form input, .adjustment-form select, .adjustment-form textarea { min-height: 2.7rem; width: 100%; border: 1px solid #cbdad1; border-radius: .65rem; background: #fff; padding: .6rem .7rem; color: var(--ink); font: inherit; font-size: .9rem; }
+.adjustment-form textarea { resize: vertical; }
+.adjustment-form label small { color: var(--muted); font-size: .74rem; font-weight: 400; line-height: 1.4; }
+.adjustment-form .adjustment-reason, .adjustment-form > button, .adjustment-form > p { grid-column: 1 / -1; }
+.stock-positive { color: #14704e; font-weight: 700; }
+.stock-negative { color: #a34137; font-weight: 700; }
 .button-danger { background: #a34137; color: #fff; }
 .button-danger:hover:not(:disabled) { background: #87352d; }
 .button-small { min-height: 2.1rem; padding: .35rem .65rem; font-size: .78rem; }
@@ -191,6 +200,8 @@ h1 { margin: 0; font-size: clamp(2.5rem, 13vw, 4.25rem); line-height: 1; letter-
   .item-meta { flex-wrap: wrap; }
   .stock-in-line { grid-template-columns: 1fr; }
   .stock-in-line label:first-child { grid-column: auto; }
+  .adjustment-form { grid-template-columns: 1fr; }
+  .adjustment-form .adjustment-reason, .adjustment-form > button, .adjustment-form > p { grid-column: auto; }
   .form-actions { display: grid; }
   .form-actions .button { width: 100%; }
   .withdrawal-field-grid { grid-template-columns: 1fr; }

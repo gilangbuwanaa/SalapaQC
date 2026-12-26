@@ -130,7 +130,7 @@ oleh endpoint publik atau tersedia melalui akses database anon.
 ### Integrasi test dengan database khusus
 
 Jangan isi `.env.local` untuk test integrasi. Siapkan proyek Supabase khusus
-test, terapkan migrasi yang diperlukan sampai dengan migrasi Tahap 4, buat user
+test, terapkan migrasi yang diperlukan sampai dengan migrasi Tahap 5, buat user
 test di Auth, lalu masukkan UUID-nya ke `public.admins`. Buat file lokal
 `.env.integration.local` (sudah diabaikan Git) dengan variabel berikut:
 
@@ -145,9 +145,37 @@ SALAPAQC_TEST_ADMIN_ID=
 Label harus jelas menunjukkan database test dan tidak boleh mengandung
 `production` atau `prod`. Jalankan `npm run test:integration`. Test membuat
 fixture barang bernama `SalapaQC-ITEST-*`, transaksi stok masuk/pengambilan,
-dan satu baris limiter, lalu membersihkannya lewat `afterAll`: pengambilan,
-parent request, stok masuk, barang, dan hash limiter. Jika proses terhenti
+penyesuaian dan satu baris limiter, lalu membersihkannya lewat `afterAll`:
+pengambilan, parent request, penyesuaian, stok masuk, barang, dan hash limiter. Jika proses terhenti
 sebelum selesai, hapus fixture tersisa dari database khusus test dengan filter
 `nama` atau `keterangan` yang diawali `SalapaQC-ITEST-`; hapus dahulu baris
 `withdrawals`, lalu `withdrawal_requests` yang tidak lagi direferensikan,
-`stock_in`, dan `items`. Jangan arahkan test ini ke production.
+`adjustments`, `stock_in`, dan `items`. Jangan arahkan test ini ke production.
+
+## Tahap 5 — Riwayat Pengambilan dan Penyesuaian Stok
+
+Di proyek utama dan proyek Supabase khusus test, jalankan migrasi baru
+`supabase/migrations/20261226210000_withdrawal_history_and_adjustments.sql`
+setelah migrasi Tahap 4 dan migrasi limiter 60 permintaan. Jangan ubah atau
+jalankan ulang migrasi sebelumnya. Migrasi ini menambahkan kunci idempotensi
+untuk penyesuaian dan RPC admin untuk membatalkan transaksi pengambilan serta
+mencatat penyesuaian stok secara atomik.
+
+Admin membuka **Riwayat Pengambilan** untuk mencari nama/NIK dan memfilter
+tanggal, bagian, shift, serta barang. Daftar memakai pagination 50 transaksi.
+Pembatalan meminta alasan dan menyimpan transaksi beserta identitas admin,
+waktu, serta alasannya; pembatalan mengembalikan jumlah itu ke stok dan klik
+ulang tidak mengubah stok lagi.
+
+Di **Penyesuaian Stok**, admin dapat menambah atau mengurangi stok dengan
+alasan wajib untuk stock opname, barang rusak, barang hilang, atau lainnya.
+Tanggal lampau diperbolehkan, tanggal masa depan ditolak, dan database menolak
+penyesuaian yang membuat stok negatif. Kunci idempotensi mencegah klik atau
+kirim ulang membuat perubahan kedua.
+
+Untuk menjalankan integrasi Tahap 5, database khusus test harus memiliki seluruh
+migrasi sampai Tahap 5 dan user `SALAPAQC_TEST_ADMIN_ID` tercatat sebagai admin.
+Test membuat fixture dengan prefix `SalapaQC-ITEST-*`, termasuk adjustment,
+dan membersihkannya di akhir. Jika proses terhenti, hapus baris `withdrawals`,
+`withdrawal_requests` terkait, `adjustments`, `stock_in`, lalu `items` dengan
+nama/keterangan fixture tersebut.
