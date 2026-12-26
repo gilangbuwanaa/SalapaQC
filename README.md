@@ -66,3 +66,19 @@ on conflict (user_id) do nothing;
 Untuk memulihkan akses, buat/atur ulang user lewat Supabase Dashboard dan
 pastikan UUID user yang benar ada di `public.admins`. Jangan membuat alur
 pendaftaran publik.
+
+## Tahap 2 — admin dan Master Barang
+
+Setelah migrasi awal di atas sudah diterapkan, jalankan migrasi baru
+`supabase/migrations/20261226160000_admin_item_import.sql` satu kali melalui
+SQL Editor. Migrasi ini menambahkan RPC impor per baris; jangan jalankan ulang
+migrasi awal.
+
+Jalankan `npm ci` dan `npm run dev`, lalu buka <http://localhost:3000/admin/login>.
+Masuk memakai email/password yang dibuat di Supabase Dashboard. Hanya user yang
+UUID-nya tercatat di `public.admins` dapat melihat atau mengubah Master Barang.
+Tidak ada halaman pendaftaran. Template `.xlsx` tersedia setelah login di
+Master Barang; kolomnya `nama`, `satuan`, `stok_minimum`, dan `stok_awal`.
+Nilai stok kosong berarti nol. Barang dengan stok awal positif dicatat sebagai
+transaksi barang masuk. Impor menerima maksimal 2 MB dan 1.000 baris data,
+dengan hasil dan kesalahan ditampilkan per baris.

@@ -12,6 +12,7 @@ export default function HomePage() {
         <p className="next-step">
           Tahap berikutnya akan menambahkan login admin dan pengelolaan barang.
         </p>
+        <a className="home-admin-link" href="/admin/login">Masuk admin</a>
       </section>
     </main>
   );
