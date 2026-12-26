@@ -179,3 +179,22 @@ Test membuat fixture dengan prefix `SalapaQC-ITEST-*`, termasuk adjustment,
 dan membersihkannya di akhir. Jika proses terhenti, hapus baris `withdrawals`,
 `withdrawal_requests` terkait, `adjustments`, `stock_in`, lalu `items` dengan
 nama/keterangan fixture tersebut.
+
+## Tahap 6 — Rekapitulasi, Dashboard, dan Ekspor
+
+Jalankan migrasi baru
+`supabase/migrations/20261226220000_admin_reports_and_dashboard.sql` pada
+proyek utama dan proyek Supabase khusus test, setelah migrasi Tahap 5.
+Migrasi lama tidak perlu diubah. RPC rekap menghitung pergerakan dan saldo di
+Postgres lalu mengembalikan satu hasil JSON, sehingga hasil tidak terpotong
+batas 1.000 baris Data API. Semua perhitungan mengabaikan transaksi batal.
+
+Dashboard menghitung barang aktif, stok menipis/habis, dan jumlah transaksi
+aktif hari ini berdasarkan tanggal `Asia/Jakarta`. Rekap default ke bulan
+berjalan dan menerima filter periode serta barang. Ekspor Excel memakai filter
+yang sama dan memuat rekap stok, keluar per bagian, serta keluar per shift.
+
+Integration test Tahap 6 memverifikasi formula stok dan pengecualian transaksi
+batal. Test melakukan preflight migrasi sebelum membuat fixture. Setelah migrasi
+Tahap 6 dijalankan pada database test, jalankan `npm run test:integration`;
+fixture dibersihkan lewat `afterAll` seperti dijelaskan di atas.

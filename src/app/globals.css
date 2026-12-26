@@ -176,6 +176,18 @@ h1 { margin: 0; font-size: clamp(2.5rem, 13vw, 4.25rem); line-height: 1; letter-
 .withdrawal-receipt li { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #edf1ee; padding: .65rem 0; font-size: .87rem; }
 .withdrawal-receipt li strong { white-space: nowrap; }
 .home-admin-link + .home-admin-link { margin-left: 1rem; }
+.dashboard-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
+.dashboard-card { display: grid; gap: .5rem; min-height: 8rem; align-content: space-between; border: 1px solid #dce9e1; border-radius: .9rem; background: #fff; padding: 1rem; color: var(--ink); text-decoration: none; box-shadow: 0 .4rem 1.4rem rgb(31 74 54 / 3%); }
+.dashboard-card span { color: var(--muted); font-size: .82rem; font-weight: 700; }
+.dashboard-card strong { font-size: 2.25rem; letter-spacing: -.05em; }
+.dashboard-card.warning strong { color: #9b6114; }
+.dashboard-card.danger strong { color: #a34137; }
+.dashboard-card:hover { border-color: #8fc7a5; transform: translateY(-1px); }
+.dashboard-links { display: flex; flex-wrap: wrap; gap: .6rem; }
+.report-period { margin: 0 0 .8rem; color: var(--muted); font-size: .8rem; }
+.report-table { min-width: 55rem; }
+.report-breakdowns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.status-low { background: #fff2dc; color: #87520c; }
 
 @media (max-width: 760px) {
   .admin-shell { display: block; }
@@ -185,6 +197,8 @@ h1 { margin: 0; font-size: clamp(2.5rem, 13vw, 4.25rem); line-height: 1; letter-
   .sidebar-footer { display: flex; align-items: center; justify-content: end; gap: .35rem; margin: 0; padding: 0; border: 0; }
   .admin-email { display: none; }
   .admin-content { padding: 1rem; }
+  .dashboard-cards { grid-template-columns: 1fr 1fr; }
+  .report-breakdowns { grid-template-columns: 1fr; }
   .item-form-new, .item-form-edit { grid-template-columns: 1fr 1fr; }
   .item-form-new label:first-child, .item-form-edit label:first-of-type { grid-column: 1 / -1; }
   .item-form-new button, .item-form-edit button { width: 100%; }
@@ -202,6 +216,9 @@ h1 { margin: 0; font-size: clamp(2.5rem, 13vw, 4.25rem); line-height: 1; letter-
   .stock-in-line label:first-child { grid-column: auto; }
   .adjustment-form { grid-template-columns: 1fr; }
   .adjustment-form .adjustment-reason, .adjustment-form > button, .adjustment-form > p { grid-column: auto; }
+  .dashboard-card { min-height: 6.5rem; }
+  .dashboard-card strong { font-size: 1.8rem; }
+  .dashboard-links { display: grid; }
   .form-actions { display: grid; }
   .form-actions .button { width: 100%; }
   .withdrawal-field-grid { grid-template-columns: 1fr; }

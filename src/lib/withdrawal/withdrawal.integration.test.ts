@@ -1,6 +1,7 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { getJakartaToday } from "../stock-in/validation";
 
 const databaseLabel = process.env.SALAPAQC_TEST_DB_LABEL;
 const supabaseUrl = process.env.SALAPAQC_TEST_SUPABASE_URL;
@@ -19,11 +20,11 @@ const rateHashes: string[] = [];
 const service: SupabaseClient = createClient(supabaseUrl, secretKey, { auth: { autoRefreshToken: false, persistSession: false } });
 const anon: SupabaseClient = createClient(supabaseUrl, publishableKey, { auth: { autoRefreshToken: false, persistSession: false } });
 
-async function createStockFixture(quantity: number): Promise<string> {
+async function createStockFixture(quantity: number, date = getJakartaToday()): Promise<string> {
   const suffix = randomUUID();
   const { data: item, error: itemError } = await service.from("items").insert({ nama: `SalapaQC-ITEST-${suffix}`, satuan: "PCS", stok_minimum: 0, aktif: true }).select("id").single();
   if (itemError || !item) throw itemError ?? new Error("Unable to create test item.");
-  const { data: stock, error: stockError } = await service.from("stock_in").insert({ tanggal: new Date().toISOString().slice(0, 10), item_id: item.id, jumlah: quantity, keterangan: `SalapaQC-ITEST-${suffix}`, admin_id: adminId }).select("id").single();
+  const { data: stock, error: stockError } = await service.from("stock_in").insert({ tanggal: date, item_id: item.id, jumlah: quantity, keterangan: `SalapaQC-ITEST-${suffix}`, admin_id: adminId }).select("id").single();
   if (stockError || !stock) {
     await service.from("items").delete().eq("id", item.id);
     throw stockError ?? new Error("Unable to create test stock.");
@@ -35,7 +36,7 @@ async function createStockFixture(quantity: number): Promise<string> {
 async function submit(itemId: string, key: string, quantity: number) {
   return service.rpc("submit_withdrawals", {
     p_idempotency_key: key,
-    p_tanggal: new Date().toISOString().slice(0, 10),
+    p_tanggal: getJakartaToday(),
     p_bagian: "LAB",
     p_shift: 1,
     p_nama: "SalapaQC Integration Test",
@@ -55,7 +56,14 @@ describe(`Supabase integration (${databaseLabel})`, () => {
       service.rpc("admin_void_withdrawal", { p_admin_id: null, p_withdrawal_id: null, p_alasan: null }),
     ]);
     if (adjustmentProbe.error?.code !== "42501" || voidProbe.error?.code !== "42501") {
-      throw new Error("Apply Stage 5 RPCs to the dedicated integration database before running integration tests.");
+      throw new Error("Apply Stage 5 migration to the dedicated integration database before running integration tests.");
+    }
+    const [reportProbe, dashboardProbe] = await Promise.all([
+      service.rpc("admin_inventory_report", { p_admin_id: null, p_from: null, p_to: null, p_item_id: null }),
+      service.rpc("admin_dashboard_summary", { p_admin_id: null }),
+    ]);
+    if (reportProbe.error?.code !== "42501" || dashboardProbe.error?.code !== "42501") {
+      throw new Error("Apply Stage 6 report and dashboard RPCs to the dedicated integration database before running integration tests.");
     }
   });
 
@@ -139,6 +147,43 @@ describe(`Supabase integration (${databaseLabel})`, () => {
     const { count, error } = await service.from("adjustments").select("id", { count: "exact", head: true }).eq("item_id", itemId);
     expect(error).toBeNull();
     expect(count).toBe(1);
+  });
+
+  it("calculates period totals and excludes canceled movements in the database", async () => {
+    const today = getJakartaToday();
+    const itemId = await createStockFixture(20, today);
+    const active = await submit(itemId, randomUUID(), 4);
+    const canceled = await submit(itemId, randomUUID(), 2);
+    expect(active.error).toBeNull();
+    expect(canceled.error).toBeNull();
+    const { data: withdrawals } = await service.from("withdrawals").select("id, request_id").eq("item_id", itemId);
+    const toCancel = withdrawals?.find((row) => row.request_id === canceled.data);
+    expect(toCancel).toBeTruthy();
+    const voided = await service.rpc("admin_void_withdrawal", { p_admin_id: adminId, p_withdrawal_id: toCancel!.id, p_alasan: "SalapaQC integration test" });
+    expect(voided.error).toBeNull();
+    const adjustment = await service.rpc("admin_create_adjustment", {
+      p_admin_id: adminId,
+      p_idempotency_key: randomUUID(),
+      p_tanggal: today,
+      p_item_id: itemId,
+      p_jumlah: 3,
+      p_alasan: "Stock opname: SalapaQC integration test",
+    });
+    expect(adjustment.error).toBeNull();
+
+    const { data: report, error } = await service.rpc("admin_inventory_report", {
+      p_admin_id: adminId, p_from: today, p_to: today, p_item_id: itemId,
+    });
+    expect(error).toBeNull();
+    const result = report as { items: Array<Record<string, unknown>>; per_bagian: Array<Record<string, unknown>>; per_shift: Array<Record<string, unknown>> };
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0]).toMatchObject({ stok_awal: 0, masuk: 20, keluar: 4, penyesuaian: 3, stok_akhir: 19, status: "Aman" });
+    expect(result.per_bagian.reduce((total, row) => total + Number(row.keluar), 0)).toBe(4);
+    expect(result.per_shift.reduce((total, row) => total + Number(row.keluar), 0)).toBe(4);
+
+    const dashboard = await service.rpc("admin_dashboard_summary", { p_admin_id: adminId });
+    expect(dashboard.error).toBeNull();
+    expect(Number((dashboard.data as Record<string, unknown>).transaksi_hari_ini)).toBeGreaterThanOrEqual(3);
   });
 
   it("keeps employee details unavailable to the public role and public catalog limited", async () => {
