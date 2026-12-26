@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { PublicWithdrawalForm } from "@/features/withdrawals/components/public-withdrawal-form";
 
@@ -7,7 +8,6 @@ export default function WithdrawalPage() {
   return (
     <main className="withdrawal-page-shell">
       <div className="withdrawal-page">
-        <Link className="brand-mark" href="/">Salapa<span>QC</span></Link>
         <header className="withdrawal-header">
           <p className="eyebrow">DEPARTEMEN QUALITY CONTROL</p>
           <h1>Form pengambilan</h1>

@@ -1,13 +1,19 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, LogIn } from "lucide-react";
+
 export default function HomePage() {
   return (
     <main className="page-shell">
       <section className="intro-card" aria-labelledby="page-title">
+        <Image className="public-logo" src="/brand/logo-sqc.png" width={180} height={60} alt="SalapaQC" priority />
         <p className="eyebrow">DEPARTEMEN QUALITY CONTROL</p>
-        <h1 id="page-title">SalapaQC</h1>
-        <p className="subtitle">Stok ATK &amp; Label Pallet</p>
-        <p className="next-step">Ajukan kebutuhan ATK dan label pallet melalui formulir pengambilan.</p>
-        <a className="home-admin-link" href="/ambil">Form pengambilan</a>
-        <a className="home-admin-link" href="/admin/login">Masuk admin</a>
+        <h1 id="page-title">Stok ATK &amp; Label Pallet</h1>
+        <p className="subtitle">Catat kebutuhan barang dengan cepat dan mudah.</p>
+        <div className="home-actions">
+          <Link className="button button-primary home-withdrawal-link" href="/ambil">Ambil Barang<ArrowRight size={18} aria-hidden="true" /></Link>
+          <Link className="button button-outline home-admin-link" href="/admin/login"><LogIn size={17} aria-hidden="true" />Masuk Admin</Link>
+        </div>
       </section>
     </main>
   );
