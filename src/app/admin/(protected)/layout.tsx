@@ -11,6 +11,7 @@ export default async function ProtectedAdminLayout({ children }: Readonly<{ chil
         <p className="sidebar-caption">STOK ATK &amp; LABEL PALLET</p>
         <nav aria-label="Navigasi admin">
           <Link className="nav-link" href="/admin/barang">Master Barang</Link>
+          <Link className="nav-link" href="/admin/barang-masuk">Barang Masuk</Link>
         </nav>
         <div className="sidebar-footer">
           <span className="admin-email">{admin.email}</span>

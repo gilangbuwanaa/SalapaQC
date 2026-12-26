@@ -2,6 +2,7 @@ import { createSupabaseServiceClient } from "@/lib/supabase/server";
 import { ITEM_UNITS } from "@/lib/admin/item-input";
 import { createItemAction, setItemActiveAction, updateItemAction } from "@/app/admin/actions";
 import { ImportItemsForm } from "@/components/admin/import-items-form";
+import { DeleteItemDialog } from "@/components/admin/delete-item-dialog";
 
 const resultMessages: Record<string, string> = {
   created: "Barang baru berhasil ditambahkan.",
@@ -81,6 +82,7 @@ export default async function MasterBarangPage({ searchParams }: { searchParams:
                       <input type="hidden" name="aktif" value={String(!item.aktif)} />
                       <button className="button button-quiet">{item.aktif ? "Nonaktifkan" : "Aktifkan"}</button>
                     </form>
+                    <DeleteItemDialog id={item.id} name={item.nama} />
                   </div>
                 </article>
               );

@@ -82,3 +82,25 @@ Master Barang; kolomnya `nama`, `satuan`, `stok_minimum`, dan `stok_awal`.
 Nilai stok kosong berarti nol. Barang dengan stok awal positif dicatat sebagai
 transaksi barang masuk. Impor menerima maksimal 2 MB dan 1.000 baris data,
 dengan hasil dan kesalahan ditampilkan per baris.
+
+## Tahap 3 — Barang Masuk
+
+Sesudah migrasi awal dan migrasi Tahap 2 diterapkan, jalankan
+`supabase/migrations/20261226170000_stock_in_batches_and_void.sql` satu kali
+melalui SQL Editor. Migrasi ini menambahkan pencatatan batch atomik, idempotensi
+form dan hash file, serta pembatalan yang memeriksa agar stok tidak negatif.
+
+Setelah login admin, buka menu **Barang Masuk**. Input manual menerima beberapa
+baris dalam satu batch. Impor Excel menyediakan template, pratinjau, dan pesan
+kesalahan per baris; seluruh baris valid disimpan bersama. Riwayat dapat difilter
+menurut tanggal dan barang. Alasan pembatalan wajib diisi. Tanggal hari ini
+dihitung dalam zona `Asia/Jakarta`; tanggal masa depan ditolak.
+
+## Hapus Master Barang
+
+Jalankan migrasi `supabase/migrations/20261226180000_admin_delete_item.sql`
+satu kali di SQL Editor setelah migrasi awal. Di Master Barang, **Hapus**
+meminta konfirmasi nama barang. Database menolak penghapusan jika ada baris di
+`stock_in`, `withdrawals`, atau `adjustments`, termasuk transaksi batal. Dalam
+kondisi itu gunakan **Nonaktifkan** agar barang tidak dipakai lagi dan riwayat
+tetap tersedia.

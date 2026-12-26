@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin/require-admin";
+import { deleteItemErrorMessage } from "@/lib/admin/delete-item";
 import { ITEM_UNITS, itemInputSchema } from "@/lib/admin/item-input";
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
 import { createSupabaseSessionClient } from "@/lib/supabase/session";
@@ -14,6 +15,7 @@ export type ImportActionState = {
   summary: { successCount: number; errors: Array<{ row: number; message: string }> } | null;
   error: string | null;
 };
+export type DeleteItemActionState = { error: string | null; message: string | null };
 
 const loginSchema = z.object({ email: z.email(), password: z.string().min(1) });
 const itemIdSchema = z.uuid();
@@ -130,6 +132,26 @@ export async function setItemActiveAction(formData: FormData) {
   if (error) itemsPath("failed");
   revalidatePath("/admin/barang");
   itemsPath(active ? "activated" : "deactivated");
+}
+
+export async function deleteItemAction(
+  _previous: DeleteItemActionState,
+  formData: FormData,
+): Promise<DeleteItemActionState> {
+  const admin = await requireAdmin();
+  const itemId = itemIdSchema.safeParse(formData.get("id"));
+  if (!itemId.success) return { error: "Identitas barang tidak valid.", message: null };
+
+  const { error } = await createSupabaseServiceClient().rpc("admin_delete_item", {
+    p_admin_id: admin.id,
+    p_item_id: itemId.data,
+  });
+  if (error) {
+    if (error.code === "42501") return { error: "Akses admin diperlukan.", message: null };
+    return { error: deleteItemErrorMessage(error.code), message: null };
+  }
+  revalidatePath("/admin/barang");
+  return { error: null, message: "Barang berhasil dihapus." };
 }
 
 function cellString(cell: ExcelJS.Cell): string {
