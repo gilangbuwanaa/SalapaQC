@@ -1,0 +1,19 @@
+/AgentPrompt
+.env
+.env.local
+
+# Next.js
+.next/
+/out/
+/build/
+/coverage/
+
+# Local Supabase state and generated types
+supabase/.temp/
+
+# Package manager and operating system files
+node_modules/
+*.tsbuildinfo
+*.log
+Thumbs.db
+
