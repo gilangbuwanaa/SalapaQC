@@ -7,6 +7,7 @@ import { SetItemActiveDialog } from "@/features/items/components/set-item-active
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { ItemSearchList } from "@/features/items/components/item-search-list";
 
 const resultMessages: Record<string, string> = {
   created: "Barang baru berhasil ditambahkan.",
@@ -61,10 +62,9 @@ export default async function MasterBarangPage({ searchParams }: { searchParams:
       <section className="admin-panel" aria-labelledby="item-list-title">
         <div className="section-heading"><div><h2 id="item-list-title">Daftar barang</h2><p>Satuan terkunci setelah barang memiliki transaksi, termasuk transaksi yang dibatalkan.</p></div></div>
         {(!items || items.length === 0) ? <EmptyState title="Belum ada barang" description="Tambahkan barang satu per satu atau mulai dari template Excel." href="#add-item-title" action="Tambah barang" /> : (
-          <div className="item-list">
-            {items.map((item) => {
+          <ItemSearchList items={items.map((item) => {
               const hasTransactions = historyIds.has(item.id);
-              return (
+              return { id: item.id, name: item.nama, content: (
                 <article className="item-card" key={item.id}>
                   <form action={updateItemAction} className="item-form item-form-edit">
                     <input type="hidden" name="id" value={item.id} />
@@ -89,9 +89,8 @@ export default async function MasterBarangPage({ searchParams }: { searchParams:
                     <DeleteItemDialog id={item.id} name={item.nama} />
                   </div>
                 </article>
-              );
-            })}
-          </div>
+              ) };
+            })} />
         )}
       </section>
     </div>
