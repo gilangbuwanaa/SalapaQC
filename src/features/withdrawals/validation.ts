@@ -1,13 +1,13 @@
 import { z } from "zod";
 
-export const withdrawalDepartments = ["BISCUIT", "CANDY", "PM", "RM", "LAB"] as const;
-export const withdrawalShifts = [1, 2, 3] as const;
+export const withdrawalDepartments = ["BISCUIT", "CANDY", "PM", "RM", "LAB", "DEPT LAINNYA"] as const;
+export const withdrawalShifts = [1, 2, 3, 0] as const;
 
 export const withdrawalPayloadSchema = z.object({
   idempotency_key: z.uuid(),
   tanggal: z.iso.date(),
   bagian: z.enum(withdrawalDepartments),
-  shift: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  shift: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(0)]),
   nama: z.string().trim().min(1, "Nama wajib diisi.").max(160),
   nik: z.string().trim().min(1, "NIK wajib diisi.").max(80),
   items: z.array(z.object({ item_id: z.uuid(), jumlah: z.number().int().positive().max(100000) })).min(1).max(100),
