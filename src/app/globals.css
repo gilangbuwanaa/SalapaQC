@@ -116,7 +116,7 @@ body {
 }
 
 .eyebrow { margin: 0 0 1rem; color: var(--accent); font-size: .72rem; font-weight: 700; letter-spacing: .12em; }
-h1 { margin: 0; font-size: clamp(2.5rem, 13vw, 4.25rem); line-height: 1; letter-spacing: -.06em; }
+h1 { margin: 0; font-size: clamp(2.25rem, 10vw, 4.25rem); line-height: 1; letter-spacing: -.06em; }
 .subtitle { margin: .75rem 0 2rem; color: var(--muted); font-size: 1.05rem; }
 .status-row { display: flex; align-items: center; gap: .6rem; font-size: .9rem; font-weight: 600; }
 .status-dot { width: .65rem; height: .65rem; border-radius: 50%; background: var(--palette-29a77d); box-shadow: 0 0 0 .25rem var(--palette-e4f6ec); }
