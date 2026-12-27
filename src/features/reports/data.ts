@@ -12,6 +12,7 @@ export type InventoryReportRow = {
   penyesuaian: number;
   stok_akhir: number;
   status: "Aman" | "Menipis" | "Habis";
+  keterangan: string;
 };
 export type MovementGroup = { item_id: string; barang: string; satuan: string; keluar: number; bagian?: string; shift?: number };
 export type InventoryReport = { items: InventoryReportRow[]; per_bagian: MovementGroup[]; per_shift: MovementGroup[] };

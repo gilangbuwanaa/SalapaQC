@@ -22,8 +22,12 @@ export async function GET(request: Request) {
     { header: "Stok Awal", key: "stok_awal", width: 14 }, { header: "Masuk", key: "masuk", width: 14 },
     { header: "Keluar", key: "keluar", width: 14 }, { header: "Penyesuaian", key: "penyesuaian", width: 16 },
     { header: "Stok Akhir", key: "stok_akhir", width: 14 }, { header: "Status", key: "status", width: 14 },
+    { header: "Keterangan", key: "keterangan", width: 48 },
   ];
   stock.addRows(report.items);
+  report.items.forEach((row, index) => {
+    stock.getCell(index + 2, 9).value = { richText: [{ text: row.keterangan || "-" }] };
+  });
   const byDepartment = workbook.addWorksheet("Keluar per Bagian");
   byDepartment.columns = [{ header: "Barang", key: "barang", width: 32 }, { header: "Satuan", key: "satuan", width: 12 }, { header: "Bagian", key: "bagian", width: 18 }, { header: "Keluar", key: "keluar", width: 14 }];
   byDepartment.addRows(report.per_bagian);
