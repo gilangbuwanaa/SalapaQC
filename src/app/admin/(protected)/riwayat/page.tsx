@@ -9,8 +9,8 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { EmptyState } from "@/components/ui/empty-state";
 
 type SearchParams = { q?: string; dari?: string; sampai?: string; bagian?: string; shift?: string; barang?: string; halaman?: string };
-const departments = ["BISCUIT", "CANDY", "PM", "RM", "LAB"] as const;
-const shifts = ["1", "2", "3"] as const;
+const departments = ["BISCUIT", "CANDY", "PM", "RM", "LAB", "DEPT LAINNYA"] as const;
+const shifts = ["1", "2", "3", "0"] as const;
 
 function validDate(value: string | undefined, today: string) {
   return value && /^\d{4}-\d{2}-\d{2}$/.test(value) && isNotFutureDate(value, today) ? value : "";
