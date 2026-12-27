@@ -51,8 +51,8 @@ export function AdminShell({ adminEmail, children }: { adminEmail: string; child
       {mobileOpen && <button className="sidebar-scrim" type="button" aria-label="Tutup navigasi" onClick={() => setMobileOpen(false)} />}
       <aside className="admin-sidebar" aria-label="Navigasi admin">
         <div className="sidebar-brand-row">
-          <Link href="/admin" className="sidebar-brand" aria-label="SalapaQC, dashboard">
-            <Image src="/brand/logo-sqc.png" width={132} height={44} alt="SalapaQC" priority />
+          <Link href="/admin" className="sidebar-brand" aria-label="QC Department, dashboard">
+            <Image src="/brand/logo-sqc.png" width={132} height={44} alt="QC Department" priority />
           </Link>
           <Button className="sidebar-toggle desktop-sidebar-toggle" variant="ghost" size="icon" type="button" onClick={toggleCollapsed} aria-label={collapsed ? "Perlebar navigasi" : "Perkecil navigasi"} title={collapsed ? "Perlebar navigasi" : "Perkecil navigasi"}>
             {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
@@ -61,7 +61,7 @@ export function AdminShell({ adminEmail, children }: { adminEmail: string; child
             {mobileOpen ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
           </Button>
         </div>
-        <p className="sidebar-caption">STOK ATK &amp; LABEL PALLET</p>
+        <p className="sidebar-caption">STOK JALUR KEBUTUHAN DEPT.QC</p>
         <nav className="admin-nav" aria-label="Menu utama">
           {navigation.map(({ href, label, icon: Icon }) => {
             const active = href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
