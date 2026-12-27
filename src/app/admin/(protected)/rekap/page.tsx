@@ -40,11 +40,11 @@ export default async function InventoryReportPage({ searchParams }: { searchPara
         <p className="report-period">Periode {formatDateId(filters.from)} sampai {formatDateId(filters.to)}. Transaksi batal tidak masuk hitungan.</p>
         {report.items.length === 0 ? <EmptyState title="Tidak ada barang untuk filter ini" description="Reset filter untuk menampilkan seluruh barang." href="/admin/rekap" action="Reset filter" /> : <div className="table-scroll">
           <table className="data-table report-table">
-            <thead><tr><th>Barang</th><th>Satuan</th><th className="numeric-cell">Stok Awal</th><th className="numeric-cell">Masuk</th><th className="numeric-cell">Keluar</th><th className="numeric-cell">Penyesuaian</th><th className="numeric-cell">Stok Akhir</th><th>Status</th></tr></thead>
+            <thead><tr><th>Barang</th><th>Satuan</th><th className="numeric-cell">Stok Awal</th><th className="numeric-cell">Masuk</th><th className="numeric-cell">Keluar</th><th className="numeric-cell">Penyesuaian</th><th className="numeric-cell">Stok Akhir</th><th>Status</th><th>Keterangan</th></tr></thead>
             <tbody>{report.items.map((row) => <tr key={row.item_id}>
               <td>{row.barang}</td><td>{row.satuan}</td><td className="numeric-cell">{formatNumberId(row.stok_awal)}</td><td className="numeric-cell">{formatNumberId(row.masuk)}</td><td className="numeric-cell">{formatNumberId(row.keluar)}</td>
               <td className="numeric-cell">{row.penyesuaian > 0 ? "+" : ""}{formatNumberId(row.penyesuaian)}</td><td className="numeric-cell"><strong>{formatNumberId(row.stok_akhir)}</strong></td>
-              <td><StatusBadge status={row.status === "Aman" ? "success" : row.status === "Menipis" ? "warning" : "danger"}>{row.status}</StatusBadge></td>
+              <td><StatusBadge status={row.status === "Aman" ? "success" : row.status === "Menipis" ? "warning" : "danger"}>{row.status}</StatusBadge></td><td className="report-note">{row.keterangan || "-"}</td>
             </tr>)}</tbody>
           </table>
         </div>}
