@@ -1,6 +1,6 @@
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
 import { ITEM_UNITS } from "@/features/items/validation";
-import { createItemAction, setItemActiveAction, updateItemAction } from "@/features/items/actions";
+import { createItemAction, updateItemAction } from "@/features/items/actions";
 import { ImportItemsForm } from "@/features/items/components/import-items-form";
 import { DeleteItemDialog } from "@/features/items/components/delete-item-dialog";
 import { SetItemActiveDialog } from "@/features/items/components/set-item-active-dialog";
@@ -79,14 +79,14 @@ export default async function MasterBarangPage({ searchParams }: { searchParams:
                     <SubmitButton variant="outline" pendingLabel="Menyimpan…">Simpan</SubmitButton>
                   </form>
                   <div className="item-meta">
-                    <StatusBadge status={item.aktif ? "success" : "inactive"}>{item.aktif ? "Aktif" : "Nonaktif"}</StatusBadge>
-                    {hasTransactions && <span className="unit-lock">Satuan terkunci</span>}
-                    <form action={setItemActiveAction}>
-                      <input type="hidden" name="id" value={item.id} />
-                      <input type="hidden" name="aktif" value={String(!item.aktif)} />
+                    <div className="item-meta-left">
+                      <StatusBadge status={item.aktif ? "success" : "inactive"}>{item.aktif ? "Aktif" : "Nonaktif"}</StatusBadge>
+                      {hasTransactions && <span className="unit-lock">Satuan terkunci</span>}
+                    </div>
+                    <div className="item-meta-right">
                       <SetItemActiveDialog id={item.id} name={item.nama} active={item.aktif} />
-                    </form>
-                    <DeleteItemDialog id={item.id} name={item.nama} />
+                      <DeleteItemDialog id={item.id} name={item.nama} />
+                    </div>
                   </div>
                 </article>
               ) };
