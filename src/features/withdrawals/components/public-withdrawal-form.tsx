@@ -193,10 +193,9 @@ export function PublicWithdrawalForm() {
             {lines.map((line, index) => {
               const chosen = items.find((item) => item.id === line.itemId);
               const options = items.filter((item) => item.stok_tersedia > 0 && (item.id === line.itemId || !lines.some((other, otherIndex) => otherIndex !== index && other.itemId === item.id)));
-              const searchableOptions = options.map((item) => ({ ...item, satuan: `stok ${formatNumberId(item.stok_tersedia)} ${item.satuan}` }));
               return <div className="withdrawal-line" key={index}>
                 <label className="withdrawal-item-select">Barang
-                  <ItemCombobox items={searchableOptions} value={line.itemId} onChange={(itemId) => updateLine(index, { itemId })} required />
+                  <ItemCombobox items={options} value={line.itemId} onChange={(itemId) => updateLine(index, { itemId })} required />
                 </label>
                 <label>Jumlah
                   <input type="number" inputMode="numeric" min="1" step="1" max={chosen?.stok_tersedia || undefined} value={line.jumlah} onChange={(event) => updateLine(index, { jumlah: event.target.value })} />

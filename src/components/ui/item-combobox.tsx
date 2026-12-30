@@ -18,7 +18,7 @@ export function ItemCombobox({ items, value, onChange, name, required = false }:
       aria-label="Pilih barang"
     >
       <option value="" disabled>Pilih barang</option>
-      {items.map((item) => <option key={item.id} value={item.id}>{item.nama} · {item.satuan}</option>)}
+      {items.map((item) => <option key={item.id} value={item.id}>{item.nama}</option>)}
     </select>
   );
 }

@@ -156,6 +156,7 @@ h1 { margin: 0; font-size: clamp(2.25rem, 10vw, 4.25rem); line-height: 1; letter
 .sidebar-toggle { display: inline-flex; width: 2.75rem; min-width: 2.75rem; height: 2.75rem; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: .65rem; background: transparent; color: var(--link); cursor: pointer; }
 .sidebar-toggle:hover { background: var(--palette-eff7f2); }
 .mobile-sidebar-toggle, .admin-topbar-mobile { display: none; }
+.mobile-menu-fab { display: none; }
 .sidebar-scrim { display: none; }
 .admin-nav { display: grid; gap: .35rem; }
 .admin-shell.is-collapsed .sidebar-brand-row { flex-direction: column; }
@@ -340,10 +341,10 @@ h1 { margin: 0; font-size: clamp(2.25rem, 10vw, 4.25rem); line-height: 1; letter
   .admin-shell.is-collapsed .sidebar-footer { display: grid; }
   .admin-shell.is-collapsed .admin-email, .admin-shell.is-collapsed .sidebar-logout-label { display: initial; }
   .admin-shell.is-collapsed .sidebar-logout { justify-content: flex-start; padding-inline: .85rem; }
-  .admin-topbar { min-height: 2.75rem; gap: .5rem; }
-  .admin-topbar-mobile { display: block; }
+  .admin-topbar { min-height: 0; gap: .5rem; }
+  .mobile-menu-fab { position: fixed; z-index: 18; top: max(.75rem, env(safe-area-inset-top)); left: max(.75rem, env(safe-area-inset-left)); display: inline-flex; width: 3rem; min-width: 3rem; height: 3rem; border: 1px solid var(--palette-cbdad1); border-radius: .85rem; background: var(--surface); color: var(--link); box-shadow: 0 .5rem 1.4rem var(--palette-rgb-31-74-54-9); }
   .admin-topbar h1 { font-size: 1rem; }
-  .admin-content { padding: max(.8rem, env(safe-area-inset-top)) max(.8rem, env(safe-area-inset-right)) max(.8rem, env(safe-area-inset-bottom)) max(.8rem, env(safe-area-inset-left)); }
+  .admin-content { padding: max(4.25rem, calc(env(safe-area-inset-top) + 3.5rem)) max(.8rem, env(safe-area-inset-right)) max(.8rem, env(safe-area-inset-bottom)) max(.8rem, env(safe-area-inset-left)); }
   .dashboard-cards { grid-template-columns: 1fr 1fr; }
   .report-breakdowns { grid-template-columns: 1fr; }
   .item-form-new, .item-form-edit { grid-template-columns: 1fr 1fr; }

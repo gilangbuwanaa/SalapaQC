@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
-import { Boxes, ChartNoAxesCombined, ChevronLeft, ChevronRight, ClipboardList, LayoutDashboard, LogOut, PackagePlus, SlidersHorizontal } from "lucide-react";
+import { Boxes, ChartNoAxesCombined, ChevronLeft, ChevronRight, ClipboardList, LayoutDashboard, LogOut, Menu, PackagePlus, SlidersHorizontal } from "lucide-react";
 import { logoutAction } from "@/features/auth/actions";
 import { Button } from "@/components/ui/button";
 
@@ -84,9 +84,7 @@ export function AdminShell({ adminEmail, children }: { adminEmail: string; child
       </aside>
       <main className="admin-content">
         <header className="admin-topbar">
-          <div className="admin-topbar-mobile">
-            <Button className="sidebar-toggle" variant="ghost" size="icon" type="button" onClick={() => setMobileOpen(true)} aria-label="Buka navigasi"><ChevronRight size={18} /></Button>
-          </div>
+          <Button className="mobile-menu-fab" variant="ghost" size="icon" type="button" onClick={() => setMobileOpen(true)} aria-label="Buka navigasi" title="Buka navigasi"><Menu size={20} /></Button>
         </header>
         {children}
       </main>
