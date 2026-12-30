@@ -73,14 +73,20 @@ export function AdminShell({ adminEmail, children }: { adminEmail: string; child
             );
           })}
         </nav>
+        <div className="sidebar-footer">
+          <span className="admin-email" title={adminEmail}>{adminEmail}</span>
+          <form action={logoutAction} className="sidebar-logout-form">
+            <Button variant="outline" className="sidebar-logout" title="Keluar" aria-label="Keluar">
+              <LogOut size={16} aria-hidden="true" /><span className="sidebar-logout-label">Keluar</span>
+            </Button>
+          </form>
+        </div>
       </aside>
       <main className="admin-content">
         <header className="admin-topbar">
           <div className="admin-topbar-mobile">
             <Button className="sidebar-toggle" variant="ghost" size="icon" type="button" onClick={() => setMobileOpen(true)} aria-label="Buka navigasi"><ChevronRight size={18} /></Button>
           </div>
-          <span className="topbar-account" title={adminEmail}>{adminEmail}</span>
-          <form action={logoutAction} className="topbar-logout-form"><Button variant="outline" className="topbar-logout"><LogOut size={16} aria-hidden="true" /><span>Keluar</span></Button></form>
         </header>
         {children}
       </main>
